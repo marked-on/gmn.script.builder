@@ -1,3 +1,3 @@
-name = "cs77-gemini-proxy"
+name = "gmn-script-builder"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
