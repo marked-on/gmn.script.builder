@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS77 Script Architect Studio — AI Script Builder & Sandbox</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar untuk kenyamanan ala Developer Studio */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .dark-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+    .dark-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+    /* Animasi halus */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    /* Sembunyikan scrollbar di navigasi tab mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Logo & Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0 tracking-wider">
+          CS77
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Script Architect</h1>
+          <p class="text-[11px] text-slate-500 font-medium hidden sm:block">AI Script Builder &bull; Security-First &bull; Cross-Platform</p>
+        </div>
+      </div>
+
+      <!-- Status & Jam Real-time WIB -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="activeSkillsBadge">5 Skill Aktif</span>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono font-medium shadow-sm">
+          <i class="fa-regular fa-clock text-emerald-400"></i>
+          <span id="realtimeClock">--:--:-- WIB</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-50/80 border-t border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto no-scrollbar gap-1 py-1.5" role="tablist">
+        <button data-tab="chat" class="tab-btn active-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
+          <i class="fa-solid fa-comments"></i>
+          <span>Chat & Arsitek</span>
+        </button>
+        <button data-tab="skills" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-200/70">
+          <i class="fa-solid fa-puzzle-piece"></i>
+          <span>Skill & Plugin</span>
+        </button>
+        <button data-tab="permissions" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-200/70">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Izin Platform</span>
+        </button>
+        <button data-tab="memory" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-200/70">
+          <i class="fa-solid fa-brain"></i>
+          <span>Memori Konteks</span>
+        </button>
+        <button data-tab="sandbox" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-200/70">
+          <i class="fa-solid fa-flask"></i>
+          <span>Sandbox Uji Coba</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col">
+
+    <!-- ==================== TAB 1: CHAT & ARSITEK ==================== -->
+    <section id="tab-chat" class="tab-panel flex-1 flex flex-col gap-4 animate-fade-in">
+      <!-- Chat Container -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col flex-1 overflow-hidden min-h-[60vh]">
+        <!-- Top Info Bar -->
+        <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs text-slate-600">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-semibold">Senior Full-Stack AI</span>
+            <span id="contextSummaryText" class="truncate">Konteks aktif akan otomatis dikirim ke Gemini API</span>
+          </div>
+          <button id="clearChatBtn" class="text-xs font-medium text-slate-500 hover:text-rose-600 transition-colors flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-rose-50">
+            <i class="fa-solid fa-rotate-left"></i> Reset Sesi
+          </button>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chatMessages" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-5 max-h-[58vh]">
+          <!-- Initial Greeting injected by JS -->
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider shrink-0">Prompt Cepat:</span>
+          <button type="button" class="quick-prompt-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition-all shadow-sm"
+            data-prompt="Buatkan form scan barcode + GPS watermark untuk Android & iOS dalam satu file HTML5 responsif, lengkap dengan validasi input dan tombol unduh foto.">
+            <i class="fa-solid fa-barcode mr-1 text-indigo-500"></i> Form Scan Barcode + GPS Watermark
+          </button>
+          <button type="button" class="quick-prompt-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition-all shadow-sm"
+            data-prompt="Buatkan dashboard pencatatan stok barang offline-first menggunakan localStorage/IndexedDB dengan fitur pencarian, filter, dan ekspor CSV yang aman.">
+            <i class="fa-solid fa-boxes-stacked mr-1 text-emerald-500"></i> Dashboard Stok Offline-First
+          </button>
+          <button type="button" class="quick-prompt-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition-all shadow-sm"
+            data-prompt="Buatkan template form laporan lapangan yang mengirim data JSON aman ke Webhook Google Apps Script (GAS) dengan sanitasi XSS dan feedback loading.">
+            <i class="fa-solid fa-cloud-arrow-up mr-1 text-sky-500"></i> Form Webhook Google Sheets
+          </button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-3 sm:p-4 bg-white border-t border-slate-200">
+          <!-- Target Platform Selector -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="font-semibold text-slate-500 mr-1">Target Platform:</span>
+              <button type="button" data-platform="Android" class="platform-toggle active-platform px-2.5 py-1 rounded-lg font-medium border transition-all bg-emerald-50 border-emerald-300 text-emerald-700">
+                <i class="fa-brands fa-android mr-1"></i> Android
+              </button>
+              <button type="button" data-platform="iPhone/iOS" class="platform-toggle active-platform px-2.5 py-1 rounded-lg font-medium border transition-all bg-indigo-50 border-indigo-300 text-indigo-700">
+                <i class="fa-brands fa-apple mr-1"></i> iPhone/iOS
+              </button>
+              <button type="button" data-platform="Web Desktop" class="platform-toggle active-platform px-2.5 py-1 rounded-lg font-medium border transition-all bg-slate-100 border-slate-300 text-slate-700">
+                <i class="fa-solid fa-desktop mr-1"></i> Web Desktop
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Tekan <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">Ctrl+Enter</kbd> untuk kirim</span>
+          </div>
+
+          <!-- Form Input -->
+          <form id="chatForm" class="flex gap-2 items-end">
+            <textarea id="chatInput" rows="2" placeholder="Ceritakan kebutuhan script Mas Bro di sini... (misal: Buatkan aplikasi absensi foto selfie + koordinat GPS)"
+              class="flex-1 resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"></textarea>
+            <button type="submit" id="sendBtn"
+              class="h-11 px-4 sm:px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition-all shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span class="hidden sm:inline">Kirim</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SKILL & PLUGIN ==================== -->
+    <section id="tab-skills" class="tab-panel hidden flex-col gap-5 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Skill & Plugin Modular</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Aktifkan standar keahlian yang otomatis disuntikkan ke System Prompt saat AI menyusun script.</p>
+        </div>
+      </div>
+
+      <!-- Built-in & Custom Skills Grid -->
+      <div id="skillsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Add Custom Skill Form -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+          <i class="fa-solid fa-plus-circle text-indigo-600"></i> Tambah Custom Skill Baru
+        </h3>
+        <form id="addSkillForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="md:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Skill</label>
+            <input type="text" id="customSkillName" required placeholder="Contoh: Export PDF A4"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Instruksi / Aturan Teknis untuk AI</label>
+            <div class="flex gap-2">
+              <input type="text" id="customSkillRule" required placeholder="Contoh: Gunakan @media print dengan margin 1cm dan sembunyikan tombol navigasi."
+                class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-all shrink-0">
+                Tambah
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: IZIN PLATFORM ==================== -->
+    <section id="tab-permissions" class="tab-panel hidden flex-col gap-5 animate-fade-in">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Izin Perangkat & Kepatuhan Platform</h2>
+        <p class="text-xs sm:text-sm text-slate-500">Pilih fasilitas perangkat Android & iPhone yang dibutuhkan agar AI selalu menyertakan penanganan izin (permission handling) yang patuh.</p>
+      </div>
+
+      <div id="permissionsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Best Practice Compliance Box -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-md border border-slate-800">
+        <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-2 mb-3">
+          <i class="fa-solid fa-circle-check"></i> Ringkasan Kepatuhan Teknis (Android Chrome vs iOS Safari)
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed text-slate-300">
+          <div class="bg-slate-800/70 rounded-xl p-3.5 border border-slate-700">
+            <div class="font-semibold text-white mb-1"><i class="fa-brands fa-apple mr-1.5 text-indigo-400"></i> Safari / WebKit (iPhone & iPad)</div>
+            <ul class="list-disc list-inside space-y-1">
+              <li>Wajib menggunakan protokol <strong>HTTPS</strong> untuk Kamera, Mikrofon, dan GPS.</li>
+              <li>Elemen <code>&lt;video&gt;</code> kamera <strong>wajib</strong> diberi atribut <code>playsinline muted autoplay</code> agar tidak fullscreen otomatis.</li>
+              <li>Akses clipboard dan unduh file harus dipicu langsung dari gestur klik pengguna (user gesture).</li>
+            </ul>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-3.5 border border-slate-700">
+            <div class="font-semibold text-white mb-1"><i class="fa-brands fa-android mr-1.5 text-emerald-400"></i> Chrome / WebView (Android)</div>
+            <ul class="list-disc list-inside space-y-1">
+              <li>Gunakan <code>navigator.permissions.query()</code> bila tersedia untuk UX yang halus sebelum prompt izin.</li>
+              <li>Gunakan <code>facingMode: "environment"</code> untuk kamera belakang (scan barcode/dokumen).</li>
+              <li>Sediakan fallback input file <code>accept="image/*" capture="environment"</code> jika WebRTC ditolak WebView.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MEMORI KONTEKS ==================== -->
+    <section id="tab-memory" class="tab-panel hidden flex-col gap-5 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Memori Konteks Permanen</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Aturan kerja & preferensi proyek yang tersimpan di browser (localStorage) dan selalu diingat AI di setiap sesi.</p>
+        </div>
+        <button id="resetMemoryBtn" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 transition-all self-start">
+          Kembalikan Default
+        </button>
+      </div>
+
+      <!-- Add Memory Form -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <form id="addMemoryForm" class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="newMemoryInput" required placeholder="Tambah aturan memori baru (contoh: Gunakan Tailwind CSS, bahasa Indonesia yang sopan, tanpa alert bawaan)..."
+            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-all shrink-0 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Memori
+          </button>
+        </form>
+      </div>
+
+      <!-- Memory List -->
+      <div id="memoryList" class="space-y-2.5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SANDBOX UJI COBA ==================== -->
+    <section id="tab-sandbox" class="tab-panel hidden flex-col gap-4 animate-fade-in">
+      <!-- Sandbox Toolbar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-slate-700 mr-1"><i class="fa-solid fa-flask text-indigo-600 mr-1"></i> Viewport:</span>
+          <button type="button" data-vp="desktop" class="vp-btn active-vp px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-indigo-600 text-white border-indigo-600 transition-all">
+            <i class="fa-solid fa-desktop mr-1"></i> Desktop (100%)
+          </button>
+          <button type="button" data-vp="android" class="vp-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition-all">
+            <i class="fa-brands fa-android mr-1 text-emerald-600"></i> Android (360px)
+          </button>
+          <button type="button" data-vp="iphone" class="vp-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition-all">
+            <i class="fa-brands fa-apple mr-1 text-slate-800"></i> iPhone (390px)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="runSandboxBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
+            <i class="fa-solid fa-play"></i> Jalankan Script
+          </button>
+          <button type="button" id="clearSandboxBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold flex items-center gap-1.5 transition-all">
+            <i class="fa-solid fa-trash-can"></i> Bersihkan
+          </button>
+        </div>
+      </div>
+
+      <!-- Split View: Editor & Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+        <!-- Code Editor -->
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm flex flex-col overflow-hidden min-h-[420px]">
+          <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-300 font-semibold flex items-center gap-2">
+              <i class="fa-solid fa-code text-indigo-400"></i> editor.html (HTML / CSS / JS)
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono">sandboxed</span>
+          </div>
+          <textarea id="sandboxEditor" spellcheck="false" class="dark-scroll flex-1 w-full p-4 bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed focus:outline-none resize-none min-h-[360px]"
+            placeholder="Tempel kode HTML/CSS/JS di sini, atau klik 'Kirim ke Sandbox' dari tab Chat & Arsitek..."></textarea>
+        </div>
+
+        <!-- Live Preview Frame -->
+        <div class="bg-slate-200/80 rounded-2xl border border-slate-300 shadow-inner flex flex-col overflow-hidden min-h-[420px]">
+          <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700 flex items-center gap-2">
+              <i class="fa-solid fa-eye text-emerald-600"></i> Live Preview Frame
+            </span>
+            <span id="viewportLabel" class="text-[11px] font-mono text-slate-500">100% Desktop</span>
+          </div>
+          <div class="flex-1 flex justify-center items-stretch p-3 overflow-auto">
+            <iframe id="sandboxFrame" sandbox="allow-scripts allow-forms allow-modals" title="CS77 Sandbox Preview"
+              class="bg-white rounded-xl shadow-md border border-slate-300 w-full min-h-[360px] transition-all duration-300"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Panels: Security Audit & Console Log -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Security Audit -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-shield-virus text-indigo-600"></i> Security Audit Otomatis
+            </span>
+            <span id="auditStatusBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Menunggu</span>
+          </div>
+          <div id="securityAuditOutput" class="p-3.5 text-xs space-y-2 max-h-40 overflow-y-auto">
+            <p class="text-slate-400 italic">Klik "Jalankan Script" untuk memindai potensi celah keamanan dasar.</p>
+          </div>
+        </div>
+
+        <!-- Console Log -->
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-terminal text-emerald-400"></i> Console Output
+            </span>
+            <button type="button" id="clearConsoleBtn" class="text-[10px] text-slate-400 hover:text-white transition-colors">Bersihkan Log</button>
+          </div>
+          <div id="consoleOutput" class="dark-scroll p-3 font-mono text-[11px] text-slate-300 space-y-1 max-h-40 overflow-y-auto">
+            <div class="text-slate-500">// Siap menangkap console.log, warn, dan error runtime...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center mt-auto">
+    <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
+      CS77 Script Architect Studio &bull; Built for Clean, Secure &amp; Cross-Platform Code
+    </p>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI DEFAULT & STATE APLIKASI
+    // =========================================================================
+    const STORAGE_KEYS = {
+      SKILLS: 'cs77_skills_v1',
+      PERMISSIONS: 'cs77_permissions_v1',
+      MEMORY: 'cs77_memory_v1',
+    };
+
+    const DEFAULT_SKILLS = [
+      {
+        id: 'sec-hardening',
+        name: 'Security Hardening',
+        rule: 'Terapkan sanitasi input, cegah XSS (hindari innerHTML mentah untuk input user), jangan gunakan eval(), dan jangan hardcode API key.',
+        enabled: true,
+        builtin: true
+      },
+      {
+        id: 'cam-barcode',
+        name: 'Mobile Camera & Barcode API',
+        rule: 'Optimalkan akses kamera untuk Android Chrome & iOS Safari: gunakan playsinline, muted, autoplay, facingMode environment, serta fallback input file capture.',
+        enabled: true,
+        builtin: true
+      },
+      {
+        id: 'gps-geo',
+        name: 'GPS & Geolocation Compliance',
+        rule: 'Gunakan enableHighAccuracy, timeout yang aman, pesan error ramah jika izin ditolak, dan tampilkan akurasi dalam meter.',
+        enabled: true,
+        builtin: true
+      },
+      {
+        id: 'offline-first',
+        name: 'Offline-First (IndexedDB Sync)',
+        rule: 'Simpan data penting secara lokal (localStorage/IndexedDB) agar aplikasi tetap bekerja saat koneksi lapangan terputus.',
+        enabled: true,
+        builtin: true
+      },
+      {
+        id: 'gas-webhook',
+        name: 'Google Apps Script & Sheets Webhook',
+        rule: 'Sertakan format payload JSON rapi, validasi sebelum fetch, dan indikator loading/retry saat mengirim ke webhook Google Sheets.',
+        enabled: true,
+        builtin: true
+      }
+    ];
+
+    const DEFAULT_PERMISSIONS = [
+      { id: 'camera', name: 'Kamera', icon: 'fa-camera', desc: 'Akses WebRTC getUserMedia & fallback capture gambar untuk Android/iOS.', enabled: true },
+      { id: 'gps', name: 'Lokasi (GPS)', icon: 'fa-location-dot', desc: 'Akses Geolocation API untuk koordinat & watermark lokasi.', enabled: true },
+      { id: 'storage', name: 'Penyimpanan Lokal / File', icon: 'fa-hard-drive', desc: 'Simpan draft di localStorage/IndexedDB dan ekspor file lokal.', enabled: true },
+      { id: 'notification', name: 'Notifikasi', icon: 'fa-bell', desc: 'Notifikasi in-app (toast) dan Web Notification API bila didukung.', enabled: false },
+      { id: 'clipboard', name: 'Clipboard', icon: 'fa-clipboard', desc: 'Salin teks/kode aman dengan fallback document.execCommand("copy").', enabled: true }
+    ];
+
+    const DEFAULT_MEMORY = [
+      'Gunakan HTML5 single-file, responsive mobile-first dengan Tailwind CSS.',
+      'Jangan pernah hardcode API key atau kredensial rahasia di sisi frontend.',
+      'Hindari penggunaan alert() / confirm() bawaan browser; gunakan modal atau toast notification.',
+      'Gunakan bahasa Indonesia yang rapi, jelas, dan mudah dipahami untuk antarmuka pengguna.'
+    ];
+
+    // Sample starter script di Sandbox
+    const STARTER_SANDBOX_CODE = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo CS77 Sandbox</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #1e293b; padding: 20px; margin: 0; }
+    .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); max-width: 480px; margin: 0 auto; border: 1px solid #e2e8f0; }
+    h2 { margin-top: 0; color: #4f46e5; font-size: 1.2rem; }
+    button { background: #10b981; color: white; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #059669; }
+    #status { margin-top: 12px; font-size: 0.9rem; color: #475569; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Halo Mas Bro! 👋</h2>
+    <p>Ini adalah <strong>CS77 Sandbox Preview</strong>. Script yang dihasilkan AI bisa langsung diuji di sini dengan aman.</p>
+    <button onclick="ujiCoba()">Tes Console Log</button>
+    <div id="status">Menunggu klik...</div>
+  </div>
+  <script>
+    function ujiCoba() {
+      const waktu = new Date().toLocaleTimeString('id-ID');
+      document.getElementById('status').textContent = 'Berhasil dijalankan pada ' + waktu;
+      console.log('CS77 Sandbox OK pada ' + waktu);
+    }
+  <\/script>
+</body>
+</html>`;
+
+    // State runtime
+    let skills = loadStorage(STORAGE_KEYS.SKILLS, DEFAULT_SKILLS);
+    let permissions = loadStorage(STORAGE_KEYS.PERMISSIONS, DEFAULT_PERMISSIONS);
+    let memories = loadStorage(STORAGE_KEYS.MEMORY, DEFAULT_MEMORY);
+    let selectedPlatforms = new Set(['Android', 'iPhone/iOS', 'Web Desktop']);
+    let chatHistory = []; // Menyimpan histori percakapan untuk Gemini API
+
+    // =========================================================================
+    // 2. UTILITAS UMUM (Storage, Toast, Clock, Escape)
+    // =========================================================================
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveStorage(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke localStorage:', e);
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-indigo-600 text-white',
+        warn: 'bg-amber-500 text-slate-900',
+        error: 'bg-rose-600 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        info: 'fa-circle-info',
+        warn: 'fa-triangle-exclamation',
+        error: 'fa-circle-xmark'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold animate-fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode berhasil disalin ke clipboard!', 'success');
+      } catch {
+        showToast('Gagal menyalin kode.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadCodeFile(code, filename = 'cs77-script.html') {
+      const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Mengunduh ${filename}...`, 'info');
+    }
+
+    // Jam Real-time WIB
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).replace(/\./g, ':');
+      document.getElementById('realtimeClock').textContent = `${timeStr} WIB`;
+    }
+
+    // =========================================================================
+    // 3. NAVIGASI TAB
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('flex');
+      });
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+        targetPanel.classList.add('flex');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'tab-btn active-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-200/70';
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // 4. RENDER SKILL, IZIN PLATFORM, & MEMORI
+    // =========================================================================
+    function updateHeaderBadges() {
+      const activeSkillCount = skills.filter(s => s.enabled).length;
+      const activePermCount = permissions.filter(p => p.enabled).length;
+      document.getElementById('activeSkillsBadge').textContent = `${activeSkillCount} Skill Aktif`;
+      document.getElementById('contextSummaryText').textContent =
+        `${activeSkillCount} skill • ${activePermCount} izin • ${memories.length} memori aktif`;
+    }
+
+    function renderSkills() {
+      const container = document.getElementById('skillsList');
+      container.innerHTML = skills.map(skill => `
+        <div class="bg-white rounded-2xl border ${skill.enabled ? 'border-indigo-200 shadow-sm' : 'border-slate-200 opacity-75'} p-4 flex flex-col gap-2.5 transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="text-sm font-bold text-slate-900">${escapeHtml(skill.name)}</h4>
+                ${skill.builtin ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">Bawaan</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium">Custom</span>'}
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" class="sr-only peer skill-toggle" data-id="${escapeHtml(skill.id)}" ${skill.enabled ? 'checked' : ''}>
+              <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed flex-1">${escapeHtml(skill.rule)}</p>
+          ${!skill.builtin ? `<div class="pt-1 flex justify-end"><button type="button" class="delete-skill-btn text-[11px] text-rose-500 hover:text-rose-700 font-medium" data-id="${escapeHtml(skill.id)}"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div>` : ''}
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.skill-toggle').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const item = skills.find(s => s.id === e.target.dataset.id);
+          if (item) {
+            item.enabled = e.target.checked;
+            saveStorage(STORAGE_KEYS.SKILLS, skills);
+            renderSkills();
+            updateHeaderBadges();
+          }
+        });
+      });
+
+      container.querySelectorAll('.delete-skill-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.currentTarget.dataset.id;
+          skills = skills.filter(s => s.id !== id);
+          saveStorage(STORAGE_KEYS.SKILLS, skills);
+          renderSkills();
+          updateHeaderBadges();
+          showToast('Custom skill dihapus.', 'info');
+        });
+      });
+    }
+
+    document.getElementById('addSkillForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('customSkillName').value.trim();
+      const rule = document.getElementById('customSkillRule').value.trim();
+      if (!name || !rule) return;
+      skills.push({
+        id: 'custom-' + Date.now(),
+        name,
+        rule,
+        enabled: true,
+        builtin: false
+      });
+      saveStorage(STORAGE_KEYS.SKILLS, skills);
+      renderSkills();
+      updateHeaderBadges();
+      e.target.reset();
+      showToast(`Skill "${name}" ditambahkan & aktif!`, 'success');
+    });
+
+    function renderPermissions() {
+      const container = document.getElementById('permissionsList');
+      container.innerHTML = permissions.map(perm => `
+        <div class="bg-white rounded-2xl border ${perm.enabled ? 'border-emerald-200 shadow-sm' : 'border-slate-200'} p-4 flex items-center justify-between gap-4 transition-all">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${perm.enabled ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}">
+              <i class="fa-solid ${escapeHtml(perm.icon)} text-base"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">${escapeHtml(perm.name)}</h4>
+              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${escapeHtml(perm.desc)}</p>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" class="sr-only peer perm-toggle" data-id="${escapeHtml(perm.id)}" ${perm.enabled ? 'checked' : ''}>
+            <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+          </label>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.perm-toggle').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const item = permissions.find(p => p.id === e.target.dataset.id);
+          if (item) {
+            item.enabled = e.target.checked;
+            saveStorage(STORAGE_KEYS.PERMISSIONS, permissions);
+            renderPermissions();
+            updateHeaderBadges();
+          }
+        });
+      });
+    }
+
+    function renderMemory() {
+      const container = document.getElementById('memoryList');
+      if (memories.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400">Belum ada memori konteks tersimpan. Tambahkan di atas.</div>`;
+        return;
+      }
+      container.innerHTML = memories.map((mem, idx) => `
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-start gap-2.5 text-sm text-slate-700 min-w-0">
+            <span class="w-5 h-5 rounded-md bg-indigo-50 text-indigo-600 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <span class="leading-relaxed break-words">${escapeHtml(mem)}</span>
+          </div>
+          <button type="button" class="delete-mem-btn text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors shrink-0" data-index="${idx}" title="Hapus memori">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.delete-mem-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.dataset.index);
+          memories.splice(idx, 1);
+          saveStorage(STORAGE_KEYS.MEMORY, memories);
+          renderMemory();
+          updateHeaderBadges();
+        });
+      });
+    }
+
+    document.getElementById('addMemoryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newMemoryInput');
+      const val = input.value.trim();
+      if (!val) return;
+      memories.push(val);
+      saveStorage(STORAGE_KEYS.MEMORY, memories);
+      renderMemory();
+      updateHeaderBadges();
+      input.value = '';
+      showToast('Memori konteks disimpan!', 'success');
+    });
+
+    document.getElementById('resetMemoryBtn').addEventListener('click', () => {
+      memories = JSON.parse(JSON.stringify(DEFAULT_MEMORY));
+      saveStorage(STORAGE_KEYS.MEMORY, memories);
+      renderMemory();
+      updateHeaderBadges();
+      showToast('Memori dikembalikan ke default.', 'info');
+    });
+
+    // =========================================================================
+    // 5. CHAT & INTEGRASI GEMINI API
+    // =========================================================================
+    function buildSystemPrompt() {
+      const activeSkills = skills.filter(s => s.enabled).map(s => `- ${s.name}: ${s.rule}`).join('\n');
+      const activePerms = permissions.filter(p => p.enabled).map(p => `- ${p.name}`).join('\n');
+      const activeMem = memories.map(m => `- ${m}`).join('\n');
+      const platforms = Array.from(selectedPlatforms).join(', ') || 'Web Responsive';
+
+      return `Kamu adalah CS77 Script Architect, seorang Senior Full-Stack Web Developer & Security Architect.
+Selalu berpikir dengan logika teknologi dan logika ahli sebelum menyusun script.
+Gunakan Bahasa Indonesia yang ramah, profesional, dan terstruktur.
+
+TARGET PLATFORM: ${platforms}
+
+SKILL & STANDAR AKTIF:
+${activeSkills || '- Standar web modern'}
+
+IZIN PERANGKAT YANG DIIZINKAN/DIBUTUHKAN:
+${activePerms || '- Tidak ada izin perangkat khusus'}
+
+MEMORI KONTEKS PROYEK:
+${activeMem || '- Gunakan single-file HTML5'}
+
+FORMAT JAWABAN WAJIB (gunakan format persis seperti ini agar rapi dibaca):
+### 1. Analisis Logika & Alur TI
+(Jelaskan alur kerja, struktur data, dan pertimbangan lintas platform Android/iOS/Desktop secara ringkas.)
+
+### 2. Catatan Keamanan (Security Check)
+(Sebutkan langkah pencegahan celah seperti sanitasi XSS, validasi input, penanganan izin HTTPS, dll.)
+
+### 3. Script yang Dihasilkan
+\`\`\`html
+(Tulis kode HTML/CSS/JS lengkap, self-contained, siap dijalankan dalam satu file di sini.)
+\`\`\``;
+    }
+
+    function appendInitialGreeting() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = '';
+      const greetingEl = document.createElement('div');
+      greetingEl.className = 'flex items-start gap-3 animate-fade-in';
+      greetingEl.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+          CS77
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3.5 max-w-3xl text-sm text-slate-700 leading-relaxed shadow-sm">
+          <p class="font-semibold text-slate-900 mb-1">Assalamu'alaikum Mas Bro! Selamat pagi... ☕</p>
+          <p>Saya <strong>CS77 Script Architect</strong>, siap membantu menyusun script yang bersih, aman, dan patuh pada platform <strong>Android, iPhone/iOS, maupun Web Desktop</strong>.</p>
+          <p class="mt-2 text-xs text-slate-500">Sebelum menulis kode, saya akan selalu menyusun <em>Analisis Logika &amp; Alur TI</em>, melakukan <em>Security Check</em>, serta membaca seluruh <strong>Skill</strong>, <strong>Izin Platform</strong>, dan <strong>Memori Konteks</strong> yang Mas Bro aktifkan. Mau bangun script apa hari ini?</p>
+        </div>
+      `;
+      box.appendChild(greetingEl);
+    }
+
+    function appendUserMessage(text) {
+      const box = document.getElementById('chatMessages');
+      const el = document.createElement('div');
+      el.className = 'flex items-start justify-end gap-3 animate-fade-in';
+      el.innerHTML = `
+        <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-2xl text-sm leading-relaxed shadow-sm whitespace-pre-wrap">${escapeHtml(text)}</div>
+        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 text-xs font-bold">
+          <i class="fa-solid fa-user"></i>
+        </div>
+      `;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendLoadingBubble() {
+      const box = document.getElementById('chatMessages');
+      const el = document.createElement('div');
+      el.id = 'aiLoadingBubble';
+      el.className = 'flex items-start gap-3 animate-fade-in';
+      el.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white font-bold text-xs flex items-center justify-center shrink-0">CS77</div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-xs text-slate-600 flex items-center gap-2.5">
+          <i class="fa-solid fa-circle-notch fa-spin text-indigo-600"></i>
+          <span>Menganalisis logika, memeriksa keamanan, dan menyusun script...</span>
+        </div>
+      `;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAssistantMessage(rawText) {
+      const box = document.getElementById('chatMessages');
+      const codeBlocks = [];
+
+      // Pisahkan blok kode ```...``` agar bisa diberi toolbar Salin/Unduh/Kirim ke Sandbox
+      let processed = rawText.replace(/```(?:html|javascript|js|xml|css)?\s*\n([\s\S]*?)```/gi, (match, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(code.trim());
+        return `__CODE_BLOCK_${idx}__`;
+      });
+
+      // Format markdown sederhana untuk bagian teks
+      processed = escapeHtml(processed)
+        .replace(/^### (.*)$/gm, '<h4 class="text-sm font-bold text-indigo-700 mt-3 mb-1 flex items-center gap-1.5"><i class="fa-solid fa-layer-group text-xs"></i>$1</h4>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+
+      // Sisipkan kembali blok kode interaktif
+      codeBlocks.forEach((code, idx) => {
+        const codeId = `code-block-${Date.now()}-${idx}`;
+        const blockHtml = `
+          <div class="my-3 rounded-xl overflow-hidden border border-slate-800 bg-slate-900 shadow-sm">
+            <div class="px-3 py-2 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-mono text-emerald-400 font-semibold"><i class="fa-solid fa-file-code mr-1"></i>Generated Script</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="copy-code-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition-colors" data-code-id="${codeId}">
+                  <i class="fa-regular fa-copy mr-1"></i>Salin Kode
+                </button>
+                <button type="button" class="download-code-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition-colors" data-code-id="${codeId}">
+                  <i class="fa-solid fa-download mr-1"></i>Unduh File
+                </button>
+                <button type="button" class="send-sandbox-btn px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors" data-code-id="${codeId}">
+                  <i class="fa-solid fa-flask mr-1"></i>Kirim ke Sandbox
+                </button>
+              </div>
+            </div>
+            <pre class="dark-scroll p-3 text-[11px] font-mono text-slate-100 overflow-x-auto max-h-80 leading-relaxed"><code id="${codeId}">${escapeHtml(code)}</code></pre>
+          </div>
+        `;
+        processed = processed.replace(`__CODE_BLOCK_${idx}__`, blockHtml);
+      });
+
+      const el = document.createElement('div');
+      el.className = 'flex items-start gap-3 animate-fade-in';
+      el.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+          CS77
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3.5 max-w-full sm:max-w-4xl flex-1 min-w-0 text-sm text-slate-700 leading-relaxed shadow-sm overflow-hidden">
+          ${processed}
+        </div>
+      `;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+
+      // Bind tombol aksi kode
+      el.querySelectorAll('.copy-code-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const codeText = document.getElementById(btn.dataset.codeId)?.textContent || '';
+          copyTextFallback(codeText);
+        });
+      });
+
+      el.querySelectorAll('.download-code-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const codeText = document.getElementById(btn.dataset.codeId)?.textContent || '';
+          downloadCodeFile(codeText, 'cs77-script.html');
+        });
+      });
+
+      el.querySelectorAll('.send-sandbox-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const codeText = document.getElementById(btn.dataset.codeId)?.textContent || '';
+          document.getElementById('sandboxEditor').value = codeText;
+          switchTab('sandbox');
+          runSandbox();
+          showToast('Script dikirim & dijalankan di Sandbox!', 'success');
+        });
+      });
+    }
+
+    async function callGeminiWithBackoff(userText) {
+      const apiKey = ""; // Disediakan otomatis oleh runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+
+      const payload = {
+        contents: chatHistory,
+        systemInstruction: {
+          parts: [{ text: buildSystemPrompt() }]
+        }
+      };
+
+      let delay = 1000;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Respons AI kosong');
+          chatHistory.push({ role: 'model', parts: [{ text }] });
+          return text;
+        } catch (err) {
+          if (attempt === 2) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function handleChatSubmit(promptText) {
+      const text = promptText.trim();
+      if (!text) return;
+      const sendBtn = document.getElementById('sendBtn');
+      const input = document.getElementById('chatInput');
+
+      appendUserMessage(text);
+      input.value = '';
+      sendBtn.disabled = true;
+      appendLoadingBubble();
+
+      try {
+        const reply = await callGeminiWithBackoff(text);
+        document.getElementById('aiLoadingBubble')?.remove();
+        renderAssistantMessage(reply);
+      } catch (err) {
+        document.getElementById('aiLoadingBubble')?.remove();
+        renderAssistantMessage(`### 1. Kendala Koneksi API\nMaaf Mas Bro, saat ini terjadi kendala saat menghubungi Gemini API (${err.message}). Silakan coba beberapa saat lagi.`);
+        showToast('Gagal menghubungi Gemini API.', 'error');
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleChatSubmit(document.getElementById('chatInput').value);
+    });
+
+    document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleChatSubmit(e.target.value);
+      }
+    });
+
+    document.querySelectorAll('.quick-prompt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('chatInput').value = btn.dataset.prompt;
+        document.getElementById('chatInput').focus();
+      });
+    });
+
+    document.querySelectorAll('.platform-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pf = btn.dataset.platform;
+        if (selectedPlatforms.has(pf)) {
+          if (selectedPlatforms.size === 1) {
+            showToast('Minimal 1 target platform harus aktif.', 'warn');
+            return;
+          }
+          selectedPlatforms.delete(pf);
+          btn.classList.add('opacity-40');
+        } else {
+          selectedPlatforms.add(pf);
+          btn.classList.remove('opacity-40');
+        }
+      });
+    });
+
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      chatHistory = [];
+      appendInitialGreeting();
+      showToast('Sesi chat telah di-reset.', 'info');
+    });
+
+    // =========================================================================
+    // 6. SANDBOX UJI COBA, AUDIT KEAMANAN, & CONSOLE OUTPUT
+    // =========================================================================
+    function appendConsole(level, msg) {
+      const box = document.getElementById('consoleOutput');
+      const color = level === 'error' ? 'text-rose-400' : level === 'warn' ? 'text-amber-300' : 'text-emerald-300';
+      const line = document.createElement('div');
+      line.className = `${color} break-words`;
+      line.textContent = `[${level.toUpperCase()}] ${msg}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function runSecurityAudit(code) {
+      const findings = [];
+      if (/\beval\s*\(/.test(code)) {
+        findings.push({ level: 'high', msg: 'Terdeteksi penggunaan eval() yang berisiko eksekusi kode berbahaya.' });
+      }
+      if (/\.innerHTML\s*=/.test(code)) {
+        findings.push({ level: 'med', msg: 'Terdeteksi .innerHTML — pastikan data dari input pengguna sudah disanitasi untuk mencegah XSS.' });
+      }
+      if (/(api_key|apikey|secret_key|bearer\s+[a-z0-9]+)/i.test(code)) {
+        findings.push({ level: 'high', msg: 'Terdeteksi pola kata kunci API Key / Secret — jangan hardcode kredensial di frontend.' });
+      }
+      if (/\balert\s*\(|\bconfirm\s*\(/.test(code)) {
+        findings.push({ level: 'low', msg: 'Disarankan mengganti alert()/confirm() dengan modal atau toast kustom agar UX mobile lebih rapi.' });
+      }
+
+      const out = document.getElementById('securityAuditOutput');
+      const badge = document.getElementById('auditStatusBadge');
+
+      if (findings.length === 0) {
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        badge.textContent = 'Aman';
+        out.innerHTML = `<div class="flex items-center gap-2 text-emerald-700 font-medium"><i class="fa-solid fa-circle-check"></i> Tidak ditemukan celah dasar berisiko tinggi (eval, API key terbuka, dll).</div>`;
+      } else {
+        const hasHigh = findings.some(f => f.level === 'high');
+        badge.className = hasHigh
+          ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700'
+          : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        badge.textContent = `${findings.length} Catatan`;
+        out.innerHTML = findings.map(f => {
+          const cls = f.level === 'high' ? 'text-rose-700 bg-rose-50 border-rose-200' : f.level === 'med' ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-slate-700 bg-slate-50 border-slate-200';
+          return `<div class="p-2 rounded-lg border ${cls} flex items-start gap-2"><i class="fa-solid fa-triangle-exclamation mt-0.5"></i><span>${escapeHtml(f.msg)}</span></div>`;
+        }).join('');
+      }
+    }
+
+    function runSandbox() {
+      const code = document.getElementById('sandboxEditor').value;
+      const frame = document.getElementById('sandboxFrame');
+      const consoleBox = document.getElementById('consoleOutput');
+      consoleBox.innerHTML = '<div class="text-slate-500">// Menjalankan script di dalam iframe sandbox...</div>';
+
+      // Jalankan audit keamanan otomatis
+      runSecurityAudit(code);
+
+      // Injeksi bridge console agar log & error runtime tampil di Console Output
+      const consoleBridge = `<script>
+        (function(){
+          function send(level, args){
+            try {
+              const text = Array.from(args).map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+              window.parent.postMessage({ source: 'cs77-sandbox', level: level, message: text }, '*');
+            } catch(e){}
+          }
+          const origLog = console.log, origWarn = console.warn, origErr = console.error;
+          console.log = function(){ send('log', arguments); origLog.apply(console, arguments); };
+          console.warn = function(){ send('warn', arguments); origWarn.apply(console, arguments); };
+          console.error = function(){ send('error', arguments); origErr.apply(console, arguments); };
+          window.addEventListener('error', function(e){ send('error', [e.message + ' (baris ' + e.lineno + ')']); });
+        })();
+      <\/script>`;
+
+      const finalDoc = code.includes('<head>')
+        ? code.replace('<head>', '<head>' + consoleBridge)
+        : consoleBridge + code;
+
+      frame.srcdoc = finalDoc;
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.source === 'cs77-sandbox') {
+        appendConsole(e.data.level, e.data.message);
+      }
+    });
+
+    document.getElementById('runSandboxBtn').addEventListener('click', runSandbox);
+    document.getElementById('clearSandboxBtn').addEventListener('click', () => {
+      document.getElementById('sandboxEditor').value = '';
+      document.getElementById('sandboxFrame').srcdoc = '';
+      document.getElementById('securityAuditOutput').innerHTML = '<p class="text-slate-400 italic">Editor dibersihkan.</p>';
+      document.getElementById('auditStatusBadge').textContent = 'Menunggu';
+      document.getElementById('auditStatusBadge').className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+      showToast('Sandbox dibersihkan.', 'info');
+    });
+
+    document.getElementById('clearConsoleBtn').addEventListener('click', () => {
+      document.getElementById('consoleOutput').innerHTML = '<div class="text-slate-500">// Log dibersihkan.</div>';
+    });
+
+    // Switcher Viewport Sandbox
+    document.querySelectorAll('.vp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const vp = btn.dataset.vp;
+        const frame = document.getElementById('sandboxFrame');
+        const label = document.getElementById('viewportLabel');
+
+        document.querySelectorAll('.vp-btn').forEach(b => {
+          b.className = 'vp-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition-all';
+        });
+        btn.className = 'vp-btn active-vp px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-indigo-600 text-white border-indigo-600 transition-all';
+
+        if (vp === 'android') {
+          frame.style.width = '360px';
+          label.textContent = '360px Android';
+        } else if (vp === 'iphone') {
+          frame.style.width = '390px';
+          label.textContent = '390px iPhone';
+        } else {
+          frame.style.width = '100%';
+          label.textContent = '100% Desktop';
+        }
+      });
+    });
+
+    // =========================================================================
+    // 7. INISIALISASI APLIKASI
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      renderSkills();
+      renderPermissions();
+      renderMemory();
+      updateHeaderBadges();
+      appendInitialGreeting();
+
+      document.getElementById('sandboxEditor').value = STARTER_SANDBOX_CODE;
+      runSandbox();
+    });
+  </script>
+</body>
+</html>
