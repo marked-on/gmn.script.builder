@@ -939,15 +939,22 @@ FORMAT JAWABAN WAJIB (gunakan format persis seperti ini agar rapi dibaca):
 
     async function callGeminiWithBackoff(userText) {
       const apiKey = ""; // Disediakan otomatis oleh runtime
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const WORKER_ENDPOINT = "https://cs77-gemini-proxy.<subdomain-kamu>.workers.dev";
 
-      chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+async function askGeminiViaProxy({ model, contents, systemInstruction, generationConfig }) {
+  const res = await fetch(WORKER_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model, contents, systemInstruction, generationConfig })
+  });
 
-      const payload = {
-        contents: chatHistory,
-        systemInstruction: {
-          parts: [{ text: buildSystemPrompt() }]
-        }
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error?.message || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
       };
 
       let delay = 1000;
